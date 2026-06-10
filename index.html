@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>忍道·专属纪念卷轴</title>
+    <style>
+        :root {
+            --naruto-orange: #ff8528;
+            --naruto-red: #D32F2F;
+            --scroll-bg: #FFF8E1;
+            --ink-color: #3E2723;
+            --chakra-blue: #90f2ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: #121212;
+            color: #eee;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- 樱花系统 --- */
+        .sakura-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .sakura {
+            position: absolute;
+            top: -50px;
+            background: radial-gradient(circle, #ffb7c5 0%, #ff9eb5 100%);
+            border-radius: 50% 0 50% 50%;
+            opacity: 0.8;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg) translateX(0);
+                opacity: 1;
+            }
+
+            50% {
+                transform: translateY(50vh) rotate(360deg) translateX(50px);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(720deg) translateX(-30px);
+                opacity: 0;
+            }
+        }
+
+        /* --- 主界面 --- */
+        .hero-section {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .scroll-title {
+            font-size: clamp(2rem, 5vw, 4rem);
+            color: var(--naruto-orange);
+            text-shadow: 0 0 10px rgba(255, 107, 0, 0.5), 2px 2px 0px var(--naruto-red);
+            margin-bottom: 1rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+        }
+
+        .subtitle {
+            color: #ccc;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* --- 📊 忍者数据面板 --- */
+        .stats-panel {
+            background: rgba(255, 248, 225, 0.95);
+            padding: 30px;
+            border-radius: 10px;
+            border: 3px solid var(--naruto-orange);
+            max-width: 500px;
+            width: 90%;
+            margin-bottom: 30px;
+            box-shadow: 0 0 20px rgba(255, 107, 0, 0.3);
+        }
+
+        .stats-title {
+            color: var(--ink-color);
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed var(--naruto-red);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        .stat-item {
+            margin-bottom: 15px;
+        }
+
+        .stat-label {
+            display: flex;
+            justify-content: space-between;
+            color: var(--ink-color);
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .stat-bar {
+            width: 100%;
+            height: 12px;
+            background: #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stat-fill {
+            height: 100%;
+            border-radius: 6px;
+            width: 0;
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .stat-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .fill-intimacy {
+            background: linear-gradient(90deg, #FF6B00, #FF9800);
+        }
+
+        .fill-synergy {
+            background: linear-gradient(90deg, #60c2ef, #29B6F6);
+        }
+
+        .fill-bond {
+            background: linear-gradient(90deg, #D32F2F, #F44336);
+        }
+
+        .fill-chakra {
+            background: linear-gradient(90deg, #66BB6A, #81C784);
+        }
+
+        .kunai-btn {
+            background: var(--naruto-orange);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(255, 107, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .kunai-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 0 25px rgba(255, 107, 0, 0.7);
+        }
+
+        .kunai-btn.black-history {
+            background: var(--naruto-red);
+            box-shadow: 0 0 15px rgba(211, 47, 47, 0.4);
+        }
+
+        .kunai-btn.black-history:hover {
+            box-shadow: 0 0 25px rgba(211, 47, 47, 0.7);
+        }
+
+        /* --- 照片墙 --- */
+        .gallery-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            padding: 40px 20px;
+        }
+
+        .gallery-layer.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            width: 100%;
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .gallery-layer.active .gallery-grid {
+            transform: scaleY(1);
+        }
+
+        .photo-card {
+            background: var(--scroll-bg);
+            padding: 10px;
+            border-radius: 4px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: rotate(-1deg);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .photo-card:nth-child(even) {
+            transform: rotate(1deg);
+        }
+
+        .photo-card:hover {
+            transform: rotate(0deg) scale(1.03);
+            z-index: 10;
+            box-shadow: 0 0 20px var(--naruto-orange);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            object-position: top center;
+            border-radius: 2px;
+            background: #ddd;
+            display: block;
+        }
+
+        .photo-card p {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: var(--ink-color);
+            font-weight: 600;
+        }
+
+        .close-hint {
+            color: #888;
+            margin-top: 30px;
+            font-size: 0.9rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* --- 封印弹窗 (带关闭按钮) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .seal-box {
+            background: var(--scroll-bg);
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            border: 4px solid var(--naruto-red);
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+            animation: sealAppear 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes sealAppear {
+            from {
+                transform: scale(0.5) rotate(-10deg);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1) rotate(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            transition: all 0.3s;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            color: var(--naruto-red);
+            transform: rotate(180deg);
+        }
+
+        .seal-box h3 {
+            color: var(--naruto-red);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .seal-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            outline: none;
+            text-align: center;
+        }
+
+        .seal-box input:focus {
+            border-color: var(--naruto-orange);
+        }
+
+        .seal-box button {
+            width: 100%;
+            padding: 12px;
+            background: var(--naruto-red);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .error-msg {
+            color: var(--naruto-red);
+            font-size: 0.8rem;
+            margin-top: -10px;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        /* --- 音乐播放器 --- */
+        .music-player {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 50;
+            background: rgba(30, 30, 30, 0.9);
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--naruto-orange);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .music-player:hover {
+            background: var(--naruto-orange);
+        }
+
+        .music-icon {
+            font-size: 1.5rem;
+        }
+
+        .music-text {
+            color: white;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .stats-panel {
+                padding: 20px;
+            }
+
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 15px;
+            }
+
+            .photo-card img {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sakura-container" id="sakuraContainer"></div>
+
+    <section class="hero-section">
+        <h1 class="scroll-title">忍道·纪念卷轴 · 皓</h1>
+        <p class="subtitle">“我的忍道，就是永远记住你的高光与糗事！”</p>
+
+        <!-- 📊 忍者数据面板 -->
+        <div class="stats-panel">
+            <div class="stats-title">📊 羁绊数据</div>
+            <div class="stat-item">
+                <div class="stat-label"><span>🔥 亲密度</span><span id="intimacyVal">0%</span></div>
+                <div class="stat-bar">
+                    <div class="stat-fill fill-intimacy" id="intimacyBar"></div>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label"><span>🤝 默契度</span><span id="synergyVal">0%</span></div>
+                <div class="stat-bar">
+                    <div class="stat-fill fill-synergy" id="synergyBar"></div>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label"><span>💖 羁绊值</span><span id="bondVal">0%</span></div>
+                <div class="stat-bar">
+                    <div class="stat-fill fill-bond" id="bondBar"></div>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label"><span>⚡ 查克拉</span><span id="chakraVal">0%</span></div>
+                <div class="stat-bar">
+                    <div class="stat-fill fill-chakra" id="chakraBar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <button class="kunai-btn" id="btnHighlight">🔥 高光时刻</button>
+            <button class="kunai-btn black-history" id="btnBlackHistory">🔒 封印之书</button>
+        </div>
+    </section>
+
+    <div class="gallery-layer" id="layerHighlight">
+        <div class="gallery-grid" id="highlightGrid"></div>
+        <p class="close-hint">点击空白处或按 ESC 关闭</p>
+    </div>
+
+    <div class="gallery-layer" id="layerBlackHistory">
+        <div class="gallery-grid" id="blackHistoryGrid"></div>
+        <p class="close-hint">点击空白处或按 ESC 关闭</p>
+    </div>
+
+    <div class="modal-overlay" id="passwordModal">
+        <div class="seal-box" id="sealBox">
+            <button class="close-btn" id="btnCloseModal" title="取消">❌</button>
+            <h3>🔥 解开封印 🔥</h3>
+            <p style="font-size:0.9rem; color:#666; margin-bottom:15px;">提示：没有提示</p>
+            <input type="text" id="pwdInput" placeholder="输入解印暗号..." autocomplete="off">
+            <p class="error-msg" id="errorMsg">忍术失败！暗号错误！</p>
+            <button id="btnConfirmSeal">结印确认</button>
+        </div>
+    </div>
+
+    <div class="music-player" id="musicToggle">
+        <span class="music-icon">🎵</span>
+        <span class="music-text" id="musicStatus">点击播放 BGM</span>
+    </div>
+
+    <audio id="bgMusic" loop preload="auto">
+        <source src="./Music/XZ.aac" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // ==========================================
+        // 📸 1. 照片数据管理
+        // ==========================================
+        const highlightPhotos = [
+            { src: "./Image/HAO1.webp", desc: "【成人礼】成功走出新手村！" },
+            { src: "./Image/HAO2.webp", desc: "走出新手村后的第一次耍帅！" },
+            { src: "./Image/HAO5.webp", desc: "认真学习ing..." },
+            { src: "./Image/HAO7.webp", desc: "你好，快看我！" },
+            { src: "./Image/HAO6.webp", desc: "看我帅不帅！" }
+        ];
+
+        const blackHistoryPhotos = [
+            { src: "./Image/HAO3.webp", desc: "被捏到脸变形！" },
+            { src: "./Image/HAO4.webp", desc: "雷霆大睡姿！" },
+            { src: "./Image/HAO8.webp", desc: "睡得真香！" }
+        ];
+
+        // ==========================================
+        // 📊 2. 数据面板动画
+        // ==========================================
+        const statsData = [
+            { bar: 'intimacyBar', val: 'intimacyVal', target: 100 },
+            { bar: 'synergyBar', val: 'synergyVal', target: 95 },
+            { bar: 'bondBar', val: 'bondVal', target: 95 },
+            { bar: 'chakraBar', val: 'chakraVal', target: 85 }
+        ];
+
+        function animateStats() {
+            statsData.forEach(stat => {
+                const bar = document.getElementById(stat.bar);
+                const val = document.getElementById(stat.val);
+                let current = 0;
+                const step = stat.target / 60; // 60帧动画
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= stat.target) {
+                        current = stat.target;
+                        clearInterval(timer);
+                    }
+                    bar.style.width = current + '%';
+                    val.textContent = Math.round(current) + '%';
+                }, 16);
+            });
+        }
+
+        // 页面加载后延迟启动动画
+        setTimeout(animateStats, 500);
+
+        // ==========================================
+        // 🖼️ 3. 照片墙渲染
+        // ==========================================
+        function renderGallery(photos, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            photos.forEach(photo => {
+                const card = document.createElement('div');
+                card.className = 'photo-card';
+                card.innerHTML = `<img src="${photo.src}" alt="${photo.desc}" loading="lazy"><p>${photo.desc}</p>`;
+                container.appendChild(card);
+            });
+        }
+        renderGallery(highlightPhotos, 'highlightGrid');
+        renderGallery(blackHistoryPhotos, 'blackHistoryGrid');
+
+        // ==========================================
+        // 🍃 4. 樱花生成器
+        // ==========================================
+        const sakuraContainer = document.getElementById('sakuraContainer');
+        function createSakura() {
+            const sakura = document.createElement('div');
+            sakura.classList.add('sakura');
+            sakura.style.left = Math.random() * 100 + 'vw';
+            sakura.style.animationDuration = (Math.random() * 6 + 6) + 's';
+            sakura.style.opacity = Math.random() * 0.6 + 0.4;
+            const size = Math.random() * 15 + 10;
+            sakura.style.width = size + 'px';
+            sakura.style.height = size + 'px';
+            sakuraContainer.appendChild(sakura);
+            setTimeout(() => sakura.remove(), 12000);
+        }
+        setInterval(createSakura, 400);
+
+        // ==========================================
+        // 🎮 5. 核心交互逻辑
+        // ==========================================
+        const state = { highlightOpen: false, blackHistoryOpen: false, isUnlocked: false };
+        const DOM = {
+            btnHighlight: document.getElementById('btnHighlight'),
+            btnBlackHistory: document.getElementById('btnBlackHistory'),
+            layerHighlight: document.getElementById('layerHighlight'),
+            layerBlackHistory: document.getElementById('layerBlackHistory'),
+            modal: document.getElementById('passwordModal'),
+            sealBox: document.getElementById('sealBox'),
+            pwdInput: document.getElementById('pwdInput'),
+            errorMsg: document.getElementById('errorMsg'),
+            btnConfirm: document.getElementById('btnConfirmSeal'),
+            btnCloseModal: document.getElementById('btnCloseModal'), // 新增：关闭按钮
+            musicToggle: document.getElementById('musicToggle'),
+            musicStatus: document.getElementById('musicStatus'),
+            bgMusic: document.getElementById('bgMusic')
+        };
+
+        function closeAllLayers() {
+            state.highlightOpen = false;
+            state.blackHistoryOpen = false;
+            DOM.layerHighlight.classList.remove('active');
+            DOM.layerBlackHistory.classList.remove('active');
+        }
+
+        // 高光时刻：点击切换
+        DOM.btnHighlight.addEventListener('click', () => {
+            if (state.highlightOpen) closeAllLayers();
+            else {
+                closeAllLayers();
+                state.highlightOpen = true;
+                DOM.layerHighlight.classList.add('active');
+            }
+        });
+
+        // 黑历史：点击 -> 检查解锁 -> 弹窗/显示
+        DOM.btnBlackHistory.addEventListener('click', () => {
+            if (state.blackHistoryOpen) closeAllLayers();
+            else if (state.isUnlocked) {
+                closeAllLayers();
+                state.blackHistoryOpen = true;
+                DOM.layerBlackHistory.classList.add('active');
+            } else {
+                DOM.modal.classList.add('active');
+                DOM.pwdInput.value = '';
+                DOM.errorMsg.style.display = 'none';
+                setTimeout(() => DOM.pwdInput.focus(), 100);
+            }
+        });
+
+        // 点击照片墙空白处关闭
+        [DOM.layerHighlight, DOM.layerBlackHistory].forEach(layer => {
+            layer.addEventListener('click', (e) => { if (e.target === layer) closeAllLayers(); });
+        });
+
+        // ==========================================
+        // 🔒 6. 密码验证 (带震动 + 关闭按钮)
+        // ==========================================
+        const SECRET_PASSWORD = "皓"; // 密码
+
+        // 关闭弹窗逻辑
+        function closeModal() {
+            DOM.modal.classList.remove('active');
+            DOM.errorMsg.style.display = 'none';
+        }
+
+        DOM.btnCloseModal.addEventListener('click', closeModal); // 点击 ❌ 关闭
+        DOM.modal.addEventListener('click', (e) => { if (e.target === DOM.modal) closeModal(); }); // 点击背景关闭
+
+        // 确认密码
+        DOM.btnConfirm.addEventListener('click', checkPassword);
+        DOM.pwdInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') checkPassword(); });
+
+        function checkPassword() {
+            if (DOM.pwdInput.value.toLowerCase() === SECRET_PASSWORD) {
+                state.isUnlocked = true;
+                closeModal();
+                closeAllLayers();
+                state.blackHistoryOpen = true;
+                DOM.layerBlackHistory.classList.add('active');
+            } else {
+                DOM.errorMsg.style.display = 'block';
+                DOM.sealBox.classList.add('shake');
+                DOM.pwdInput.style.borderColor = 'var(--naruto-red)';
+                setTimeout(() => {
+                    DOM.sealBox.classList.remove('shake');
+                    DOM.pwdInput.style.borderColor = '#ddd';
+                }, 500);
+            }
+        }
+
+        // ESC 键一键关闭所有
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeAllLayers();
+                closeModal();
+            }
+        });
+
+        // ==========================================
+        // 🎵 7. 音乐播放器
+        // ==========================================
+        DOM.musicToggle.addEventListener('click', () => {
+            if (DOM.bgMusic.paused) {
+                DOM.bgMusic.play().then(() => {
+                    DOM.musicStatus.textContent = "🛑暂停";
+                    DOM.musicToggle.style.background = "var(--naruto-orange)";
+                }).catch(() => { });
+            } else {
+                DOM.bgMusic.pause();
+                DOM.musicStatus.textContent = "点击播放 BGM";
+                DOM.musicToggle.style.background = "rgba(30,30,30,0.9)";
+            }
+        });
+    </script>
+</body>
+
+</html>
